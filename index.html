@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการซาก Return 2569</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Styleheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <i data-lucide="package-2" class="logo-icon"></i>
+                    <span class="logo-text">Return 2569</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>แดชบอร์ด</span>
+                </a>
+                <a href="#" class="nav-item" data-target="list">
+                    <i data-lucide="list-ordered"></i>
+                    <span>รายการสินค้า</span>
+                </a>
+                <a href="#" class="nav-item" data-target="edit">
+                    <i data-lucide="edit-3"></i>
+                    <span>จัดการข้อมูล</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sheet-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">เชื่อมต่อ Google Sheet</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="page-title">แดชบอร์ดสรุปข้อมูล</h1>
+                    <p class="header-subtitle">ข้อมูลซากสินค้าตีกลับ Return ประจำปี 2569</p>
+                </div>
+                <div class="header-actions">
+                    <div class="last-sync-time" id="sync-time-display">
+                        อัปเดตล่าสุด: กำลังโหลด...
+                    </div>
+                    <button class="btn btn-primary btn-icon" id="refresh-btn" title="รีเฟรชข้อมูลจาก Google Sheet">
+                        <i data-lucide="refresh-cw" id="refresh-icon"></i>
+                        <span>ซิงค์ข้อมูล</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Views -->
+            <div class="content-body">
+                <!-- Loader Overlay -->
+                <div class="loading-overlay" id="loading-overlay">
+                    <div class="spinner-container">
+                        <div class="loading-spinner"></div>
+                        <p>กำลังดึงข้อมูลสดจาก Google Sheet...</p>
+                    </div>
+                </div>
+
+                <!-- 1. Dashboard View -->
+                <section id="dashboard-view" class="view-section active">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card card-glass text-indigo">
+                            <div class="kpi-header">
+                                <span class="kpi-label">จำนวนบิลทั้งหมด</span>
+                                <div class="kpi-icon-wrapper bg-indigo-alpha">
+                                    <i data-lucide="file-text"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-total-bills">-</div>
+                            <div class="kpi-footer">
+                                <span class="trend-neutral"><i data-lucide="info"></i> จำนวนรายการที่ลงบันทึก</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-glass text-emerald">
+                            <div class="kpi-header">
+                                <span class="kpi-label">จำนวนสินค้าสะสม</span>
+                                <div class="kpi-icon-wrapper bg-emerald-alpha">
+                                    <i data-lucide="archive"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-total-qty">-</div>
+                            <div class="kpi-footer">
+                                <span class="trend-neutral"><i data-lucide="boxes"></i> ชิ้น/หน่วย ทั้งหมดในบิล</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-glass text-rose">
+                            <div class="kpi-header">
+                                <span class="kpi-label">ครบกำหนดทำลาย</span>
+                                <div class="kpi-icon-wrapper bg-rose-alpha">
+                                    <i data-lucide="trash-2"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-overdue">-</div>
+                            <div class="kpi-footer">
+                                <span class="trend-danger"><i data-lucide="alert-triangle"></i> เกิน 30 วันจากวันที่เอกสาร</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-glass text-amber">
+                            <div class="kpi-header">
+                                <span class="kpi-label">ใกล้ครบกำหนดทำลาย</span>
+                                <div class="kpi-icon-wrapper bg-amber-alpha">
+                                    <i data-lucide="clock"></i>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-near-due">-</div>
+                            <div class="kpi-footer">
+                                <span class="trend-warning"><i data-lucide="shield-alert"></i> เหลือเวลา 0 - 3 วัน</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-container card-glass">
+                            <h3 class="chart-title">สถานะเคลียร์สินค้า (Clearance Status)</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-clearance"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container card-glass">
+                            <h3 class="chart-title">ช่องทางการจ่ายเงิน (Payment Type)</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-payment"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container card-glass col-span-2">
+                            <h3 class="chart-title">ประเภทรายการซากสินค้า 10 อันดับแรก (Top 10 Return Categories)</h3>
+                            <div class="chart-wrapper tall-chart">
+                                <canvas id="chart-categories"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container card-glass col-span-2">
+                            <h3 class="chart-title">จำนวนบิลที่บันทึกแยกรายเดือน (Monthly Return Volume)</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-timeline"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. List View -->
+                <section id="list-view" class="view-section">
+                    <!-- Filters Card -->
+                    <div class="filters-card card-glass">
+                        <div class="filters-grid">
+                            <!-- Search -->
+                            <div class="filter-group search-group">
+                                <label for="filter-search">ค้นหาข้อมูล</label>
+                                <div class="search-input-wrapper">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="filter-search" placeholder="เลขที่บิล, เลขที่เอกสาร, ผู้ส่ง, ผู้รับ...">
+                                </div>
+                            </div>
+                            <!-- Status Clear Filter -->
+                            <div class="filter-group">
+                                <label for="filter-status">สถานะเคลียร์</label>
+                                <select id="filter-status">
+                                    <option value="">ทั้งหมด</option>
+                                    <option value="01 รับเรื่อง">01 รับเรื่อง</option>
+                                    <option value="03 ส่งออกเคลียร์">03 ส่งออกเคลียร์</option>
+                                </select>
+                            </div>
+                            <!-- Payment Type Filter -->
+                            <div class="filter-group">
+                                <label for="filter-payment">ประเภทการจ่ายเงิน</label>
+                                <select id="filter-payment">
+                                    <option value="">ทั้งหมด</option>
+                                    <option value="02 เงินสด">02 เงินสด</option>
+                                    <option value="01 เครดิต">01 เครดิต</option>
+                                </select>
+                            </div>
+                            <!-- Destruction Status Filter -->
+                            <div class="filter-group">
+                                <label for="filter-destruct">สถานะทำลาย (30 วัน)</label>
+                                <select id="filter-destruct">
+                                    <option value="">ทั้งหมด</option>
+                                    <option value="ครบกำหนดทำลาย">ครบกำหนดทำลาย</option>
+                                    <option value="ใกล้ครบกำหนด">ใกล้ครบกำหนด</option>
+                                    <option value="ยังไม่ครบกำหนด">ยังไม่ครบกำหนด</option>
+                                </select>
+                            </div>
+                            <!-- Category Filter -->
+                            <div class="filter-group">
+                                <label for="filter-category">รายการสินค้า</label>
+                                <select id="filter-category">
+                                    <option value="">ทั้งหมด</option>
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Filter Footer Actions -->
+                        <div class="filter-actions">
+                            <div class="filter-stats" id="filter-stats-text">
+                                พบทั้งหมด 0 รายการ (แสดง 0 ถึง 0)
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn-outline" id="clear-filters-btn">
+                                    <i data-lucide="rotate-ccw"></i> ล้างตัวกรอง
+                                </button>
+                                <button class="btn btn-success" id="export-csv-btn">
+                                    <i data-lucide="download"></i> Export เป็น .csv
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Table Container -->
+                    <div class="table-container card-glass">
+                        <table class="data-table" id="stock-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">ลำดับ</th>
+                                    <th>รูปภาพ</th>
+                                    <th>เลขที่บิล</th>
+                                    <th>เลขที่เอกสาร</th>
+                                    <th>วันที่บิล</th>
+                                    <th>ประเภทการจ่ายเงิน</th>
+                                    <th>สถานะเคลียร์</th>
+                                    <th>วันที่เอกสาร</th>
+                                    <th>รายการสินค้า</th>
+                                    <th>จำนวน</th>
+                                    <th>บริษัท ผู้ส่ง</th>
+                                    <th>บริษัท ผู้รับ</th>
+                                    <th>สถานะทำลาย</th>
+                                    <th>แก้ไข</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Controls -->
+                    <div class="pagination-container">
+                        <div class="items-per-page">
+                            <span>แสดง</span>
+                            <select id="items-per-page-select">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <span>รายการต่อหน้า</span>
+                        </div>
+                        <div class="pagination-buttons" id="pagination-controls">
+                            <!-- Dynamic controls -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Edit / Manage View -->
+                <section id="edit-view" class="view-section">
+                    <div class="manage-layout">
+                        <!-- Data Entry Card -->
+                        <div class="manage-card card-glass form-card">
+                            <div class="card-header">
+                                <i data-lucide="edit-3" class="card-header-icon text-indigo"></i>
+                                <h2 id="form-title">เพิ่มข้อมูลใหม่</h2>
+                                <p id="form-subtitle">กรอกข้อมูลเพื่อบันทึกลงใน Google Sheet</p>
+                            </div>
+                            
+                            <form id="data-entry-form" class="entry-form">
+                                <input type="hidden" id="entry-seq" value="">
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="entry-bill-id">เลขที่บิล <span class="required">*</span></label>
+                                        <input type="text" id="entry-bill-id" required placeholder="เช่น 3282511000763">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="entry-doc-id">เลขที่เอกสาร</label>
+                                        <input type="text" id="entry-doc-id" placeholder="เช่น 6916811025153">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="entry-bill-date">วันที่บิล</label>
+                                        <input type="date" id="entry-bill-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="entry-doc-date">วันที่เอกสาร</label>
+                                        <input type="date" id="entry-doc-date">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="entry-payment-type">ประเภทการจ่ายเงิน</label>
+                                        <select id="entry-payment-type">
+                                            <option value="02 เงินสด">02 เงินสด</option>
+                                            <option value="01 เครดิต">01 เครดิต</option>
+                                            <option value="อื่น ๆ">อื่น ๆ</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="entry-clearance-status">สถานะเคลียร์</label>
+                                        <select id="entry-clearance-status">
+                                            <option value="01 รับเรื่อง">01 รับเรื่อง</option>
+                                            <option value="03 ส่งออกเคลียร์">03 ส่งออกเคลียร์</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="entry-category">รายการสินค้า</label>
+                                        <input type="text" id="entry-category" list="category-datalist" placeholder="เลือกหรือพิมพ์ประเภทสินค้า">
+                                        <datalist id="category-datalist">
+                                            <!-- Dynamic options -->
+                                        </datalist>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="entry-qty">จำนวนสินค้า</label>
+                                        <input type="number" id="entry-qty" min="1" value="1">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="entry-sender">บริษัท ผู้ส่ง</label>
+                                        <input type="text" id="entry-sender" placeholder="ชื่อบริษัทผู้ส่งสินค้า">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="entry-receiver">บริษัท ผู้รับ</label>
+                                        <input type="text" id="entry-receiver" placeholder="ชื่อบริษัทผู้รับสินค้า">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="entry-image">ชื่อไฟล์รูปภาพ / Image URL</label>
+                                    <input type="text" id="entry-image" placeholder="เช่น image30.jpg หรือ https://...">
+                                    <p class="field-help">หากเป็นรูปภาพในเครื่อง ให้ใส่ชื่อไฟล์ เช่น image30.jpg</p>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-outline" id="btn-cancel-form">
+                                        <i data-lucide="x-circle"></i> ล้างข้อมูล
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="btn-submit-form">
+                                        <i data-lucide="save"></i> บันทึกข้อมูล
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Connection Settings Card -->
+                        <div class="manage-card card-glass settings-card">
+                            <div class="card-header">
+                                <i data-lucide="settings" class="card-header-icon text-amber"></i>
+                                <h2>เชื่อมต่อ Google Sheets</h2>
+                                <p>ตั้งค่าการเชื่อมต่อ Google Sheets Web App เพื่อเปิดใช้งานโหมดแก้ไขและเพิ่มข้อมูล</p>
+                            </div>
+                            
+                            <div class="settings-content">
+                                <div class="connection-status-panel">
+                                    <span class="status-label">สถานะการเชื่อมต่อ:</span>
+                                    <span class="status-badge disconnected" id="connection-badge">
+                                        <span class="badge-dot"></span>
+                                        <span class="badge-text">ยังไม่ได้ตั้งค่า</span>
+                                    </span>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="settings-script-url">Google Apps Script Web App URL</label>
+                                    <input type="url" id="settings-script-url" placeholder="https://script.google.com/macros/s/.../exec">
+                                </div>
+                                
+                                <div class="settings-actions">
+                                    <button type="button" class="btn btn-outline btn-icon" id="btn-test-connection">
+                                        <i data-lucide="activity"></i> ทดสอบการเชื่อมต่อ
+                                    </button>
+                                    <button type="button" class="btn btn-success btn-icon" id="btn-save-settings">
+                                        <i data-lucide="check"></i> บันทึกตั้งค่า
+                                    </button>
+                                </div>
+                                
+                                <!-- Guide Section -->
+                                <div class="guide-accordion">
+                                    <details>
+                                        <summary class="guide-summary">
+                                            <span><i data-lucide="help-circle"></i> วิธีติดตั้งระบบซิงค์ (Google Apps Script)</span>
+                                            <i data-lucide="chevron-down" class="chevron-icon"></i>
+                                        </summary>
+                                        <div class="guide-details">
+                                            <ol>
+                                                <li>เปิดไฟล์ Google Sheet ต้นฉบับ</li>
+                                                <li>คลิกเมนู <strong>"ส่วนขยาย" (Extensions)</strong> &gt; <strong>"Apps Script"</strong></li>
+                                                <li>คัดลอกโค้ด Apps Script ด้านล่างนี้ไปวางในไฟล์ <code>Code.gs</code></li>
+                                                <li>คลิกปุ่ม <strong>"บันทึก"</strong> (ไอคอนแผ่นดิสก์)</li>
+                                                <li>คลิกปุ่ม <strong>"การทำให้ใช้งานได้" (Deploy)</strong> &gt; <strong>"การทำให้ใช้งานได้ใหม่" (New deployment)</strong></li>
+                                                <li>เลือกประเภทการเชื่อมต่อเป็น <strong>"เว็บแอป" (Web app)</strong></li>
+                                                <li>ตั้งค่า <strong>"ผู้ที่มีสิทธิ์เข้าถึง" (Who has access)</strong> เป็น <strong>"ทุกคน" (Anyone)</strong></li>
+                                                <li>คลิก <strong>"ทำให้ใช้งานได้"</strong> จากนั้นอนุมัติสิทธิ์ (หากมี)</li>
+                                                <li>คัดลอก <strong>"URL ของเว็บแอป"</strong> มาใส่ในช่องด้านบนนี้แล้วกดบันทึก</li>
+                                            </ol>
+                                            
+                                            <div class="code-viewer-wrapper">
+                                                <div class="code-header">
+                                                    <span>GoogleAppsScript.gs</span>
+                                                    <button class="btn-copy-code" id="btn-copy-script" title="คัดลอกโค้ด">
+                                                        <i data-lucide="copy"></i> คัดลอก
+                                                    </button>
+                                                </div>
+                                                <pre class="code-block"><code id="code-snippet">// กำลังโหลดโค้ด...</code></pre>
+                                            </div>
+                                        </div>
+                                    </details>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="lightbox" id="image-lightbox">
+        <span class="lightbox-close" id="lightbox-close-btn">&times;</span>
+        <div class="lightbox-content-wrapper">
+            <img class="lightbox-content" id="lightbox-img" src="" alt="ขยายรูปภาพสินค้า">
+            <div class="lightbox-caption" id="lightbox-caption-text"></div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
