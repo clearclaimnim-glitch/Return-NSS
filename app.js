@@ -56,12 +56,6 @@ const elements = {
     tableBody: document.getElementById("table-body"),
     itemsPerPageSelect: document.getElementById("items-per-page-select"),
     paginationControls: document.getElementById("pagination-controls"),
-    
-    // Lightbox
-    lightbox: document.getElementById("image-lightbox"),
-    lightboxImg: document.getElementById("lightbox-img"),
-    lightboxCaption: document.getElementById("lightbox-caption-text"),
-    lightboxClose: document.getElementById("lightbox-close-btn"),
 
     // Manage Data Entry Form
     formTitle: document.getElementById("form-title"),
@@ -79,7 +73,6 @@ const elements = {
     entryQty: document.getElementById("entry-qty"),
     entrySender: document.getElementById("entry-sender"),
     entryReceiver: document.getElementById("entry-receiver"),
-    entryImage: document.getElementById("entry-image"),
     btnCancelForm: document.getElementById("btn-cancel-form"),
     btnSubmitForm: document.getElementById("btn-submit-form"),
 
@@ -97,7 +90,6 @@ const elements = {
 document.addEventListener("DOMContentLoaded", () => {
     setupNavigation();
     setupFilters();
-    setupLightbox();
     initSyncSystem();
     initDataEntryForm();
     loadAllData();
@@ -138,18 +130,7 @@ function setupNavigation() {
     });
 }
 
-// Lightbox modal setup
-function setupLightbox() {
-    elements.lightboxClose.addEventListener("click", () => {
-        elements.lightbox.style.display = "none";
-    });
-    
-    elements.lightbox.addEventListener("click", (e) => {
-        if (e.target === elements.lightbox || e.target === elements.lightboxClose) {
-            elements.lightbox.style.display = "none";
-        }
-    });
-}
+
 
 // Filter Event Listeners setup
 function setupFilters() {
@@ -686,17 +667,8 @@ function renderTable() {
             destructBadgeClass = "badge-near-due";
         }
         
-        // Image thumbnail check
-        const mappedImg = state.imageMappings[row.seq];
-        let imgHtml = '<div class="no-img-badge"><i data-lucide="image-off"></i></div>';
-        if (mappedImg) {
-            const imgPath = `assets/images/${mappedImg}`;
-            imgHtml = `<img src="${imgPath}" class="td-img-thumbnail" alt="ซากสินค้า ${row.seq}" onclick="openLightbox('${imgPath}', 'ซากสินค้าลำดับ ${row.seq} : ${row.category || 'ไม่ระบุประเภท'} (บิล: ${row.billId})')">`;
-        }
-        
         tr.innerHTML = `
             <td>${row.seq}</td>
-            <td>${imgHtml}</td>
             <td><strong>${row.billId}</strong></td>
             <td>${row.docId || '<span class="text-muted">ไม่พบข้อมูล</span>'}</td>
             <td>${row.billDateStr}</td>
@@ -738,12 +710,7 @@ function truncateText(str, maxLen) {
     return str.substring(0, maxLen - 3) + "...";
 }
 
-// Lightbox Action trigger
-window.openLightbox = function(src, caption) {
-    elements.lightboxImg.src = src;
-    elements.lightboxCaption.innerText = caption;
-    elements.lightbox.style.display = "flex";
-};
+
 
 // Render pagination control buttons dynamically
 function renderPagination(totalPages) {
@@ -1108,7 +1075,7 @@ function initDataEntryForm() {
             qty: parseInt(elements.entryQty.value) || 1,
             sender: elements.entrySender.value.trim(),
             receiver: elements.entryReceiver.value.trim(),
-            imageUrl: elements.entryImage.value.trim()
+            imageUrl: ""
         };
         
         // Validation
@@ -1234,9 +1201,6 @@ window.triggerRowEdit = function(seq) {
     elements.entryQty.value = row.qty || 1;
     elements.entrySender.value = row.sender || "";
     elements.entryReceiver.value = row.receiver || "";
-    
-    // Image matching
-    elements.entryImage.value = state.imageMappings[row.seq] || "";
     
     // Update titles
     elements.formTitle.innerText = `แก้ไขข้อมูล ลำดับที่ ${row.seq}`;

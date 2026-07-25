@@ -235,7 +235,6 @@
                             <thead>
                                 <tr>
                                     <th style="width: 50px;">ลำดับ</th>
-                                    <th>รูปภาพ</th>
                                     <th>เลขที่บิล</th>
                                     <th>เลขที่เอกสาร</th>
                                     <th>วันที่บิล</th>
@@ -353,12 +352,6 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="entry-image">ชื่อไฟล์รูปภาพ / Image URL</label>
-                                    <input type="text" id="entry-image" placeholder="เช่น image30.jpg หรือ https://...">
-                                    <p class="field-help">หากเป็นรูปภาพในเครื่อง ให้ใส่ชื่อไฟล์ เช่น image30.jpg</p>
-                                </div>
-                                
                                 <div class="form-actions">
                                     <button type="button" class="btn btn-outline" id="btn-cancel-form">
                                         <i data-lucide="x-circle"></i> ล้างข้อมูล
@@ -444,14 +437,7 @@
     <!-- Toast Notifications Container -->
     <div class="toast-container" id="toast-container"></div>
 
-    <!-- Image Lightbox Modal -->
-    <div class="lightbox" id="image-lightbox">
-        <span class="lightbox-close" id="lightbox-close-btn">&times;</span>
-        <div class="lightbox-content-wrapper">
-            <img class="lightbox-content" id="lightbox-img" src="" alt="ขยายรูปภาพสินค้า">
-            <div class="lightbox-caption" id="lightbox-caption-text"></div>
-        </div>
-    </div>
+
 
     <!-- Application Script -->
     <script src="app.js"></script>
